@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>TechReport Pro | Relatórios em Negrito Tamanho 12</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #eff3f8;
+            color: #1e2f3e;
+            padding: 20px;
+        }
+        .app-container { max-width: 1500px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, #0b2b3b, #1a5a7a);
+            color: white;
+            border-radius: 28px;
+            padding: 1.2rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .title-section h1 { font-weight: 700; font-size: 1.6rem; display: flex; align-items: center; gap: 10px; }
+        .company-input-area {
+            background: rgba(255,255,255,0.15);
+            border-radius: 60px;
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .company-input-area input {
+            background: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            width: 220px;
+        }
+        .company-input-area input::placeholder { color: #999; }
+        .main-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #cbdae6;
+            padding-bottom: 5px;
+            flex-wrap: wrap;
+        }
+        .main-tab {
+            background: transparent;
+            border: none;
+            padding: 10px 24px;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #2c5a74;
+        }
+        .main-tab.active { background: #1f6392; color: white; }
+        .two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; margin-bottom: 2rem; }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e2eaf1;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid #eef2f8;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .card-header i { font-size: 1.6rem; color: #1f6392; }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #d4e0e9;
+            border-radius: 18px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+        button {
+            background: #1f6392;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        button.secondary { background: #eef2f7; color: #1f6392; border: 1px solid #cbdae6; }
+        button.pdf-btn { background: #c44536; }
+        button.pdf-btn:hover { background: #a23528; }
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+            background: #f8fafd;
+            padding: 12px;
+            border-radius: 20px;
+        }
+        .problem-btn {
+            background: #eef2f7;
+            color: #1f3b4c;
+            font-size: 0.75rem;
+            padding: 8px 10px;
+            justify-content: center;
+            text-align: center;
+        }
+        .problem-btn.selected { background: #1f6392; color: white; }
+        .reports-list { max-height: 500px; overflow-y: auto; }
+        .report-item {
+            background: #f9fbfe;
+            border-radius: 18px;
+            padding: 0.9rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid #1f6392;
+        }
+        .photo-preview { max-width: 100%; max-height: 120px; object-fit: cover; border-radius: 12px; margin: 8px 0; }
+        .empty-message { text-align: center; padding: 2rem; color: #8aa4bc; }
+        @media (max-width: 850px) { .two-columns { grid-template-columns: 1fr; } }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .small-text { font-size: 0.7rem; color: #6f8eaa; }
+        .piece-selector { background: #f0f5fa; border-radius: 16px; padding: 10px; margin-top: 8px; }
+        .selected-part-tag {
+            background: #e2eaf1;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+        /* ESTILO DO PDF - TODOS OS TEXTOS EM PRETO, NEGRITO, TAMANHO 12pt */
+        .pdf-full-report {
+            font-family: 'Inter', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: white;
+            color: black !important;
+        }
+        .pdf-full-report * {
+            color: black !important;
+            font-weight: bold !important;
+            font-size: 12pt !important;
+            line-height: 1.5 !important;
+        }
+        .pdf-full-report h1, .pdf-full-report h2, .pdf-full-report h3 {
+            font-size: 16pt !important;
+            font-weight: 800 !important;
+            color: black !important;
+        }
+        .pdf-full-report .pdf-header { border-bottom: 2px solid black; margin-bottom: 25px; padding-bottom: 15px; text-align: center; }
+        .pdf-full-report .pdf-report-card {
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+            background: white;
+        }
+        .pdf-full-report .pdf-report-title { 
+            border-left: 4px solid black; 
+            padding-left: 12px; 
+            margin-bottom: 12px;
+        }
+        .pdf-full-report .pdf-field { margin-bottom: 8px; }
+        .pdf-full-report .pdf-label { 
+            font-weight: 800 !important; 
+            display: inline-block; 
+            min-width: 130px;
+        }
+        .pdf-full-report .pdf-photo { 
+            max-width: 250px; 
+            border-radius: 12px; 
+            margin: 8px 0;
+            border: 1px solid #ccc;
+        }
+        hr { margin: 15px 0; border-color: #333; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="title-section">
+            <h1><i class="fas fa-file-pdf"></i> TechReport Pro</h1>
+            <p>Relatórios em Negrito - Tamanho 12 - PDF Completo</p>
+        </div>
+        <div class="company-input-area">
+            <i class="fas fa-building"></i>
+            <input type="text" id="companyNameInput" placeholder="Digite o nome da empresa/cliente" value="">
+            <span id="currentDateHeader"></span>
+        </div>
+    </div>
+
+    <div class="main-tabs">
+        <button class="main-tab active" data-tab="reports"><i class="fas fa-clipboard-list"></i> Relatórios</button>
+        <button class="main-tab" data-tab="parts"><i class="fas fa-microchip"></i> Banco de Peças</button>
+    </div>
+
+    <!-- SEÇÃO RELATÓRIOS -->
+    <div id="reportsSection">
+        <div class="two-columns">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-plus-circle"></i>
+                    <h2>Novo Relatório</h2>
+                    <select id="reportCategorySelect" style="width: auto; margin-left: auto;">
+                        <option value="Hidráulico">💧 Hidráulico - Vazamentos</option>
+                        <option value="Elétrico">⚡ Elétrico - Instalações</option>
+                    </select>
+                </div>
+                <input type="text" id="reportCompanyName" placeholder="Nome da empresa/cliente (opcional)" style="margin-bottom: 12px;">
+                <label><i class="fas fa-tasks"></i> Selecione o problema (item pré-definido)</label>
+                <div id="problemsContainer" class="problem-grid"></div>
+                <input type="text" id="reportTitle" placeholder="Título personalizado (opcional)">
+                
+                <!-- DUAS OPÇÕES DE DESCRIÇÃO -->
+                <label><i class="fas fa-clipboard"></i> Descrição 1 (Problema encontrado)</label>
+                <textarea rows="2" id="reportDesc1" placeholder="Descreva o problema encontrado no local..."></textarea>
+                
+                <label><i class="fas fa-tools"></i> Descrição 2 (Solução / Serviço realizado)</label>
+                <textarea rows="2" id="reportDesc2" placeholder="Descreva a solução aplicada, reparos, substituições..."></textarea>
+                
+                <div class="piece-selector">
+                    <label><i class="fas fa-tools"></i> Peças utilizadas (do banco)</label>
+                    <select id="partsSelectList"><option value="">-- Selecione uma peça --</option></select>
+                    <div class="flex-between" style="margin-top: 8px;">
+                        <span id="selectedPartsDisplay" style="font-size:0.75rem;">Nenhuma peça adicionada</span>
+                        <button id="addPartToReportBtn" type="button" class="secondary" style="padding: 5px 12px;">+ Adicionar</button>
+                    </div>
+                    <div id="reportPartsList" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;"></div>
+                </div>
+
+                <div style="margin: 12px 0;">
+                    <button id="openCameraBtn" type="button" style="width:100%; background:#2c6e49;"><i class="fas fa-camera"></i> Tirar foto / Anexar</button>
+                    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;">
+                    <div id="imagePreviewContainer"></div>
+                    <button id="clearPhotoBtn" type="button" class="secondary" style="width:100%; margin-top:5px;">Remover foto</button>
+                </div>
+                <button id="saveReportBtn"><i class="fas fa-save"></i> Salvar Relatório</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-folder-open"></i>
+                    <h2>Relatórios Registrados</h2>
+                    <div style="display: flex; gap: 8px; margin-left: auto;">
+                        <select id="filterCategoryReports" style="width: auto; margin-bottom: 0;">
+                            <option value="Hidráulico">💧 Hidráulico</option>
+                            <option value="Elétrico">⚡ Elétrico</option>
+                        </select>
+                        <button id="shareFullReportBtn" class="pdf-btn" style="padding: 8px 15px;"><i class="fas fa-file-pdf"></i> Compartilhar Tudo</button>
+                    </div>
+                </div>
+                <div id="reportsListContainer" class="reports-list"><div class="empty-message">Carregando...</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEÇÃO BANCO DE PEÇAS -->
+    <div id="partsSection" style="display: none;">
+        <div class="two-columns">
+            <div class="card">
+                <div class="card-header"><i class="fas fa-plus-circle"></i><h2>Cadastrar Peça</h2></div>
+                <select id="partCategory"><option value="Hidráulico">💧 Hidráulica</option><option value="Elétrico">⚡ Elétrica</option></select>
+                <input type="text" id="partName" placeholder="Nome da peça">
+                <textarea rows="2" id="partSpecs" placeholder="Especificações"></textarea>
+                <button id="savePartBtn"><i class="fas fa-database"></i> Salvar</button>
+            </div>
+            <div class="card">
+                <div class="card-header"><i class="fas fa-list-ul"></i><h2>Peças</h2><select id="filterPartsCategory" style="margin-left: auto;"><option value="Hidráulico">Hidráulica</option><option value="Elétrico">Elétrica</option></select></div>
+                <div id="partsListContainer" class="parts-list"><div class="empty-message">Nenhuma peça.</div></div>
+            </div>
+        </div>
+    </div>
+    <footer style="margin-top:1rem; text-align:center; font-size:0.7rem;">
+        <i class="fas fa-share-alt"></i> Todos os relatórios em PDF com letra PRETA, NEGRITO, TAMANHO 12.
+    </footer>
+</div>
+
+<script>
+    // ---------- DADOS ----------
+    let partsDatabase = [];
+    let reports = [];
+
+    const hydraulicProblems = [
+        "Vazamento em torneira", "Vazamento em registro de gaveta", "Vazamento na caixa acoplada", "Vazamento em joelho soldável",
+        "Vazamento em flange", "Vazamento no chuveiro", "Vazamento na válvula de descarga", "Vazamento em tubulação aparente",
+        "Infiltração na parede", "Pressão baixa (possível vazamento)", "Vazamento no hidrômetro", "Tubulação rompida"
+    ];
+    const electricalProblems = [
+        "Disjuntor desarmando constante", "Curto-circuito em tomada", "Queda de tensão", "Lâmpada queimando repetidamente",
+        "Choque ao tocar em eletrodoméstico", "Falta de aterramento", "Superaquecimento de fios", "Interruptor com mau contato",
+        "Quadro de distribuição desorganizado", "Spike de energia", "Neutro rompido", "Instalação irregular"
+    ];
+
+    let currentPhotoBase64 = null;
+    let currentReportPartsIds = [];
+    let selectedProblem = "";
+    let activeMainTab = "reports";
+    let currentReportFilter = "Hidráulico";
+
+    function generateId() { return Date.now() + '-' + Math.random().toString(36).substring(2, 10); }
+    
+    function loadData() {
+        const storedParts = localStorage.getItem("pro_parts_database");
+        if(storedParts) { try { partsDatabase = JSON.parse(storedParts); } catch(e) { partsDatabase = []; } }
+        if(!partsDatabase.length) {
+            partsDatabase = [
+                { id: generateId(), name: "Registro de Gaveta 1/2\"", category: "Hidráulico", specs: "Bronze, rosca", createdAt: new Date().toISOString() },
+                { id: generateId(), name: "Joelho 90° PVC 25mm", category: "Hidráulico", specs: "Esgoto/água", createdAt: new Date().toISOString() },
+                { id: generateId(), name: "Disjuntor Monopolar 20A", category: "Elétrico", specs: "Curva C", createdAt: new Date().toISOString() },
+                { id: generateId(), name: "Tomada 10A 2P+T", category: "Elétrico", specs: "Branca", createdAt: new Date().toISOString() },
+                { id: generateId(), name: "Válvula de descarga", category: "Hidráulico", specs: "1.1/2\"", createdAt: new Date().toISOString() }
+            ];
+        }
+        const storedReports = localStorage.getItem("pro_reports_data");
+        if(storedReports) { try { 
+            reports = JSON.parse(storedReports); 
+            reports.forEach(r => { 
+                if(!r.usedPartsIds) r.usedPartsIds = []; 
+                if(!r.companyName) r.companyName = ""; 
+                if(!r.selectedProblem) r.selectedProblem = "";
+                if(!r.description1) r.description1 = "";
+                if(!r.description2) r.description2 = "";
+            }); 
+        } catch(e) { reports = []; } }
+        if(!reports.length) {
+            reports = [
+                { id: generateId(), title: "Vazamento na cozinha", description1: "Registro antigo com gotejamento constante", description2: "Substituído registro por novo modelo de esfera", category: "Hidráulico", selectedProblem: "Vazamento em registro de gaveta", companyName: "", photoBase64: null, timestamp: new Date().toISOString(), usedPartsIds: [partsDatabase[0]?.id].filter(Boolean) },
+                { id: generateId(), title: "Disjuntor desarmando", description1: "Disjuntor desarma ao ligar micro-ondas", description2: "Instalado disjuntor de 25A e revisado fiação", category: "Elétrico", selectedProblem: "Disjuntor desarmando constante", companyName: "", photoBase64: null, timestamp: new Date().toISOString(), usedPartsIds: [partsDatabase[2]?.id].filter(Boolean) }
+            ];
+        }
+        saveAllToLocal();
+        renderAllUI();
+    }
+    function saveAllToLocal() { localStorage.setItem("pro_parts_database", JSON.stringify(partsDatabase)); localStorage.setItem("pro_reports_data", JSON.stringify(reports)); }
+
+    function renderAllUI() {
+        renderDateHeader();
+        if(activeMainTab === "reports") {
+            document.getElementById("reportsSection").style.display = "block";
+            document.getElementById("partsSection").style.display = "none";
+            renderProblemsList();
+            renderReportsUI();
+            updatePartsSelectList();
+        } else {
+            document.getElementById("reportsSection").style.display = "none";
+            document.getElementById("partsSection").style.display = "block";
+            renderPartsDatabaseUI();
+        }
+        document.querySelectorAll(".main-tab").forEach(tab => { if(tab.getAttribute("data-tab") === activeMainTab) tab.classList.add("active"); else tab.classList.remove("active"); });
+    }
+
+    function renderProblemsList() {
+        const category = document.getElementById("reportCategorySelect").value;
+        const problems = category === "Hidráulico" ? hydraulicProblems : electricalProblems;
+        const container = document.getElementById("problemsContainer");
+        container.innerHTML = problems.map(p => `<button type="button" class="problem-btn ${selectedProblem === p ? 'selected' : ''}" data-problem="${p}">${p}</button>`).join('');
+        document.querySelectorAll(".problem-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".problem-btn").forEach(b => b.classList.remove("selected"));
+                btn.classList.add("selected");
+                selectedProblem = btn.getAttribute("data-problem");
+                const titleField = document.getElementById("reportTitle");
+                if(!titleField.value.trim()) titleField.value = selectedProblem;
+            });
+        });
+    }
+
+    function renderReportsUI() {
+        const filter = document.getElementById("filterCategoryReports").value;
+        currentReportFilter = filter;
+        const filtered = reports.filter(r => r.category === filter).reverse();
+        const container = document.getElementById("reportsListContainer");
+        if(filtered.length === 0) { container.innerHTML = `<div class="empty-message">Nenhum relatório de ${filter}.</div>`; return; }
+        let html = "";
+        filtered.forEach(rep => {
+            const dateStr = new Date(rep.timestamp).toLocaleString('pt-BR');
+            let partsHtml = "";
+            if(rep.usedPartsIds?.length) {
+                const partNames = rep.usedPartsIds.map(pid => partsDatabase.find(p => p.id === pid)?.name || "?").filter(n => n);
+                if(partNames.length) partsHtml = `<div class="small-text"><i class="fas fa-tools"></i> Peças: ${partNames.join(", ")}</div>`;
+            }
+            html += `
+                <div class="report-item">
+                    <div class="flex-between">
+                        <strong><i class="fas fa-file-alt"></i> ${escapeHtml(rep.title)}</strong>
+                        <div style="display: flex; gap: 8px;">
+                            <i class="fas fa-file-pdf" style="color:#c44536; cursor:pointer;" title="Gerar PDF deste relatório" onclick="generateSinglePDF('${rep.id}')"></i>
+                            <i class="fas fa-trash-alt" style="color:#bc6c6c; cursor:pointer;" onclick="deleteReport('${rep.id}')"></i>
+                        </div>
+                    </div>
+                    <div class="small-text"><i class="fas fa-building"></i> ${escapeHtml(rep.companyName || "Não informado")}</div>
+                    ${rep.selectedProblem ? `<div class="small-text"><i class="fas fa-exclamation-triangle"></i> Problema: ${escapeHtml(rep.selectedProblem)}</div>` : ''}
+                    ${rep.description1 ? `<div class="small-text"><i class="fas fa-clipboard"></i> Descrição 1: ${escapeHtml(rep.description1.substring(0, 80))}${rep.description1.length > 80 ? '...' : ''}</div>` : ''}
+                    ${rep.description2 ? `<div class="small-text"><i class="fas fa-tools"></i> Descrição 2: ${escapeHtml(rep.description2.substring(0, 80))}${rep.description2.length > 80 ? '...' : ''}</div>` : ''}
+                    ${rep.photoBase64 ? `<img src="${rep.photoBase64}" class="photo-preview" style="max-height:80px;">` : ''}
+                    ${partsHtml}
+                    <div class="small-text"><i class="far fa-calendar"></i> ${dateStr}</div>
+                </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    // GERAR PDF de UM relatório específico - TODOS TEXTOS PRETOS NEGRITO TAMANHO 12
+    window.generateSinglePDF = async function(reportId) {
+        const report = reports.find(r => r.id === reportId);
+        if(!report) { alert("Relatório não encontrado!"); return; }
+        const partsUsed = report.usedPartsIds.map(pid => partsDatabase.find(p => p.id === pid)?.name || "Peça não encontrada").filter(n => n);
+        const pdfContainer = document.createElement('div');
+        pdfContainer.className = 'pdf-full-report';
+        pdfContainer.innerHTML = `
+            <div class="pdf-header">
+                <h1>TECHREPORT PRO</h1>
+                <p>Relatório Técnico Individual</p>
+                <p>Documento em conformidade com normas técnicas</p>
+            </div>
+            <div class="pdf-report-card">
+                <h3 class="pdf-report-title">${escapeHtml(report.title)}</h3>
+                <div class="pdf-field"><span class="pdf-label">Empresa/Cliente:</span> ${escapeHtml(report.companyName || "Não informado")}</div>
+                <div class="pdf-field"><span class="pdf-label">Data/Hora:</span> ${new Date(report.timestamp).toLocaleString('pt-BR')}</div>
+                <div class="pdf-field"><span class="pdf-label">Categoria:</span> ${report.category === "Hidráulico" ? "HIDRÁULICO" : "ELÉTRICO"}</div>
+                ${report.selectedProblem ? `<div class="pdf-field"><span class="pdf-label">Problema Identificado:</span> ${escapeHtml(report.selectedProblem)}</div>` : ''}
+                <div class="pdf-field"><span class="pdf-label">Descrição do Problema:</span><br>${escapeHtml(report.description1 || "Não informado")}</div>
+                <div class="pdf-field"><span class="pdf-label">Solução / Serviço Realizado:</span><br>${escapeHtml(report.description2 || "Não informado")}</div>
+                ${partsUsed.length ? `<div class="pdf-field"><span class="pdf-label">Peças Utilizadas:</span> ${partsUsed.join(", ")}</div>` : '<div class="pdf-field"><span class="pdf-label">Peças Utilizadas:</span> Nenhuma peça registrada</div>'}
+                ${report.photoBase64 ? `<div class="pdf-field"><span class="pdf-label">Registro Fotográfico:</span><br><img src="${report.photoBase64}" class="pdf-photo" style="max-width:100%; max-height:250px;"></div>` : '<div class="pdf-field"><span class="pdf-label">Registro Fotográfico:</span> Sem foto anexada</div>'}
+            </div>
+            <hr>
+            <div style="text-align:center;">Documento gerado por TechReport Pro - Assinatura digital não necessária</div>
+        `;
+        document.body.appendChild(pdfContainer);
+        const opt = { margin: [0.5, 0.5, 0.5, 0.5], filename: `relatorio_${report.title.replace(/[^a-z0-9]/gi, '_')}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
+        try { await html2pdf().set(opt).from(pdfContainer).save(); showToast("PDF individual gerado!", "#2c6e49"); } catch(err) { alert("Erro ao gerar PDF"); } finally { document.body.removeChild(pdfContainer); }
+    };
+
+    // COMPARTILHAR RELATÓRIO INTEIRO - TODOS TEXTOS PRETOS NEGRITO TAMANHO 12
+    async function shareFullReport() {
+        const category = document.getElementById("filterCategoryReports").value;
+        const filteredReports = reports.filter(r => r.category === category).reverse();
+        if(filteredReports.length === 0) { alert(`Nenhum relatório encontrado para ${category}.`); return; }
+        
+        const categoryName = category === "Hidráulico" ? "HIDRÁULICO - VAZAMENTOS" : "ELÉTRICO - INSTALAÇÕES";
+        const mainCompany = document.getElementById("companyNameInput").value.trim() || "";
+        
+        const pdfContainer = document.createElement('div');
+        pdfContainer.className = 'pdf-full-report';
+        let reportsHtml = "";
+        
+        for (const rep of filteredReports) {
+            const partsUsed = rep.usedPartsIds.map(pid => partsDatabase.find(p => p.id === pid)?.name || "?").filter(n => n);
+            const companyToShow = rep.companyName || mainCompany || "Não informado";
+            reportsHtml += `
+                <div class="pdf-report-card" style="page-break-inside: avoid; margin-bottom: 25px;">
+                    <h3 class="pdf-report-title">RELATÓRIO TÉCNICO</h3>
+                    <div class="pdf-field"><span class="pdf-label">Título:</span> ${escapeHtml(rep.title)}</div>
+                    <div class="pdf-field"><span class="pdf-label">Empresa/Cliente:</span> ${escapeHtml(companyToShow)}</div>
+                    <div class="pdf-field"><span class="pdf-label">Data/Hora:</span> ${new Date(rep.timestamp).toLocaleString('pt-BR')}</div>
+                    <div class="pdf-field"><span class="pdf-label">Categoria:</span> ${category === "Hidráulico" ? "HIDRÁULICO" : "ELÉTRICO"}</div>
+                    ${rep.selectedProblem ? `<div class="pdf-field"><span class="pdf-label">Problema Identificado:</span> ${escapeHtml(rep.selectedProblem)}</div>` : ''}
+                    <div class="pdf-field"><span class="pdf-label">Descrição do Problema:</span><br>${escapeHtml(rep.description1 || "Não informado")}</div>
+                    <div class="pdf-field"><span class="pdf-label">Solução / Serviço Realizado:</span><br>${escapeHtml(rep.description2 || "Não informado")}</div>
+                    ${partsUsed.length ? `<div class="pdf-field"><span class="pdf-label">Peças Utilizadas:</span> ${partsUsed.join(", ")}</div>` : '<div class="pdf-field"><span class="pdf-label">Peças Utilizadas:</span> Nenhuma peça registrada</div>'}
+                    ${rep.photoBase64 ? `<div class="pdf-field"><span class="pdf-label">Registro Fotográfico:</span><br><img src="${rep.photoBase64}" class="pdf-photo" style="max-width:100%; max-height:200px;"></div>` : '<div class="pdf-field"><span class="pdf-label">Registro Fotográfico:</span> Sem foto anexada</div>'}
+                </div>
+                <hr style="margin: 10px 0;">`;
+        }
+        
+        pdfContainer.innerHTML = `
+            <div class="pdf-header">
+                <h1>📋 TECHREPORT PRO</h1>
+                <h2>RELATÓRIO COMPLETO DE SERVIÇOS</h2>
+                <p>Categoria: ${categoryName}</p>
+                <p>Data de geração: ${new Date().toLocaleString('pt-BR')}</p>
+                ${mainCompany ? `<p>Empresa base: ${escapeHtml(mainCompany)}</p>` : ''}
+                <p>Total de relatórios: ${filteredReports.length}</p>
+            </div>
+            ${reportsHtml}
+            <div style="text-align:center; margin-top:20px;">Documento oficial gerado por TechReport Pro - Válido para fins técnicos</div>
+        `;
+        
+        document.body.appendChild(pdfContainer);
+        const opt = {
+            margin: [0.5, 0.5, 0.5, 0.5],
+            filename: `relatorio_completo_${category.toLowerCase()}_${Date.now()}.pdf`,
+            image: { type: 'jpeg', quality: 0.95 },
+            html2canvas: { scale: 2, letterRendering: true },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+        try {
+            await html2pdf().set(opt).from(pdfContainer).save();
+            showToast(`PDF gerado com ${filteredReports.length} relatório(s)!`, "#2c6e49");
+        } catch(err) { console.error(err); alert("Erro ao gerar PDF completo"); } finally { document.body.removeChild(pdfContainer); }
+    }
+
+    function updatePartsSelectList() {
+        const select = document.getElementById("partsSelectList");
+        if(!select) return;
+        const currentCat = document.getElementById("reportCategorySelect")?.value || "Hidráulico";
+        const filtered = partsDatabase.filter(p => p.category === currentCat);
+        select.innerHTML = '<option value="">-- Selecione uma peça --</option>' + filtered.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+    }
+
+    function addPartToCurrentReport() {
+        const select = document.getElementById("partsSelectList");
+        const partId = select.value;
+        if(!partId) { alert("Selecione uma peça"); return; }
+        if(currentReportPartsIds.includes(partId)) { alert("Peça já adicionada"); return; }
+        currentReportPartsIds.push(partId);
+        renderCurrentReportPartsTags();
+    }
+
+    function renderCurrentReportPartsTags() {
+        const container = document.getElementById("reportPartsList");
+        if(!container) return;
+        if(!currentReportPartsIds.length) { container.innerHTML = '<span class="small-text">Nenhuma peça associada.</span>'; return; }
+        let html = "";
+        currentReportPartsIds.forEach(pid => {
+            const part = partsDatabase.find(p => p.id === pid);
+            html += `<span class="selected-part-tag">${escapeHtml(part?.name || "?")} <i class="fas fa-times-circle" style="cursor:pointer;" onclick="removePartFromCurrent('${pid}')"></i></span>`;
+        });
+        container.innerHTML = html;
+    }
+    window.removePartFromCurrent = function(pid) { currentReportPartsIds = currentReportPartsIds.filter(id => id !== pid); renderCurrentReportPartsTags(); };
+
+    function saveNewReport() {
+        const category = document.getElementById("reportCategorySelect").value;
+        let title = document.getElementById("reportTitle").value.trim();
+        const desc1 = document.getElementById("reportDesc1").value.trim();
+        const desc2 = document.getElementById("reportDesc2").value.trim();
+        const company = document.getElementById("reportCompanyName").value.trim();
+        if(!title && selectedProblem) title = selectedProblem;
+        if(!title) { alert("Selecione um problema ou digite um título"); return; }
+        const newReport = {
+            id: generateId(), 
+            title: title, 
+            description1: desc1 || "", 
+            description2: desc2 || "",
+            category: category, 
+            selectedProblem: selectedProblem || "N/I",
+            companyName: company || "", 
+            photoBase64: currentPhotoBase64 || null,
+            timestamp: new Date().toISOString(), 
+            usedPartsIds: [...currentReportPartsIds]
+        };
+        reports.push(newReport);
+        saveAllToLocal();
+        document.getElementById("reportTitle").value = "";
+        document.getElementById("reportDesc1").value = "";
+        document.getElementById("reportDesc2").value = "";
+        clearFormPhoto();
+        currentReportPartsIds = [];
+        selectedProblem = "";
+        renderCurrentReportPartsTags();
+        renderAllUI();
+        showToast(`Relatório "${title}" salvo!`, "#1f6392");
+    }
+
+    function deleteReport(id) { if(confirm("Excluir este relatório?")) { reports = reports.filter(r => r.id !== id); saveAllToLocal(); renderAllUI(); } }
+
+    function renderPartsDatabaseUI() {
+        const filter = document.getElementById("filterPartsCategory").value;
+        const filtered = partsDatabase.filter(p => p.category === filter);
+        const container = document.getElementById("partsListContainer");
+        if(filtered.length === 0) { container.innerHTML = `<div class="empty-message">Nenhuma peça em ${filter}.</div>`; return; }
+        let html = "";
+        filtered.forEach(part => { html += `<div class="part-item"><div class="flex-between"><strong>🔩 ${escapeHtml(part.name)}</strong><i class="fas fa-trash-alt" style="color:#bc6c6c; cursor:pointer;" onclick="deletePart('${part.id}')"></i></div><div class="small-text">${escapeHtml(part.specs || "")}</div></div>`; });
+        container.innerHTML = html;
+    }
+    function saveNewPart() {
+        const cat = document.getElementById("partCategory").value;
+        const name = document.getElementById("partName").value.trim();
+        if(!name) { alert("Digite o nome"); return; }
+        partsDatabase.push({ id: generateId(), name, category: cat, specs: document.getElementById("partSpecs").value.trim() || "---", createdAt: new Date().toISOString() });
+        saveAllToLocal();
+        document.getElementById("partName").value = "";
+        document.getElementById("partSpecs").value = "";
+        renderPartsDatabaseUI();
+        if(activeMainTab === "reports") updatePartsSelectList();
+        showToast(`Peça "${name}" cadastrada!`, "#2c6e49");
+    }
+    window.deletePart = function(id) { if(confirm("Remover peça?")) { partsDatabase = partsDatabase.filter(p => p.id !== id); saveAllToLocal(); renderPartsDatabaseUI(); if(activeMainTab === "reports") updatePartsSelectList(); } };
+
+    function setupCamera() {
+        const photoInput = document.getElementById("photoInput");
+        document.getElementById("openCameraBtn").addEventListener("click", () => photoInput.click());
+        photoInput.addEventListener("change", (e) => { if(e.target.files[0]) { const reader = new FileReader(); reader.onload = (ev) => { currentPhotoBase64 = ev.target.result; updatePhotoPreview(); }; reader.readAsDataURL(e.target.files[0]); } photoInput.value = ''; });
+        document.getElementById("clearPhotoBtn").addEventListener("click", () => clearFormPhoto());
+    }
+    function clearFormPhoto() { currentPhotoBase64 = null; updatePhotoPreview(); }
+    function updatePhotoPreview() { const container = document.getElementById("imagePreviewContainer"); if(container) container.innerHTML = currentPhotoBase64 ? `<img src="${currentPhotoBase64}" class="photo-preview">` : `<div class="small-text" style="padding:12px; background:#f0f4f9; border-radius:16px;"><i class="fas fa-image"></i> Nenhuma foto</div>`; }
+    function renderDateHeader() { document.getElementById("currentDateHeader").innerHTML = new Date().toLocaleDateString('pt-BR'); }
+    function showToast(msg, bg) { let t=document.createElement('div'); t.innerText=msg; t.style.cssText=`position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:${bg}; color:white; padding:10px 20px; border-radius:40px; z-index:999; font-size:0.8rem;`; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+    function bindEvents() {
+        document.querySelectorAll(".main-tab").forEach(btn => { btn.addEventListener("click", (e) => { activeMainTab = btn.getAttribute("data-tab"); renderAllUI(); }); });
+        document.getElementById("saveReportBtn")?.addEventListener("click", saveNewReport);
+        document.getElementById("savePartBtn")?.addEventListener("click", saveNewPart);
+        document.getElementById("addPartToReportBtn")?.addEventListener("click", addPartToCurrentReport);
+        document.getElementById("shareFullReportBtn")?.addEventListener("click", shareFullReport);
+        document.getElementById("reportCategorySelect")?.addEventListener("change", () => { selectedProblem = ""; renderProblemsList(); updatePartsSelectList(); currentReportPartsIds = []; renderCurrentReportPartsTags(); });
+        document.getElementById("filterCategoryReports")?.addEventListener("change", (e) => { currentReportFilter = e.target.value; renderReportsUI(); });
+        document.getElementById("filterPartsCategory")?.addEventListener("change", () => renderPartsDatabaseUI());
+        setupCamera();
+    }
+    document.addEventListener("DOMContentLoaded", () => { loadData(); bindEvents(); });
+    window.deleteReport = deleteReport;
+    window.generateSinglePDF = generateSinglePDF;
+</script>
+</body>
+</html>
